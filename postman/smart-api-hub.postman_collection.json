@@ -19,10 +19,22 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"password\": \"123456\",\n  \"full_name\": \"New User\"\n}"
+          "raw": "{\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"123456\",\n  \"full_name\": \"New User\"\n}"
         },
         "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
-      }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const email = `newuser_${Date.now()}@example.com`;",
+              "pm.collectionVariables.set('registerEmail', email);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Auth - Login (Admin)",
@@ -177,7 +189,8 @@
   ],
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000" },
-    { "key": "token", "value": "" }
+    { "key": "token", "value": "" },
+    { "key": "registerEmail", "value": "newuser@example.com" }
   ]
 }
 

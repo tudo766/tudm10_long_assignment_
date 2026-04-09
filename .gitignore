@@ -5,6 +5,8 @@ node_modules/
 /src/generated/
 
 # Environment
+.env
+.env.example.local
 
 .env.local
 .env.*.local
