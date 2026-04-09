@@ -1,0 +1,372 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Smart API Hub",
+    "version": "1.0.0",
+    "description": "Dynamic CRUD API generated from schema.json with auth and rate limit."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" }
+        }
+      },
+      "RegisterBody": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "example": "newuser@example.com" },
+          "password": { "type": "string", "example": "123456" },
+          "full_name": { "type": "string", "example": "New User" }
+        }
+      },
+      "LoginBody": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "example": "admin@example.com" },
+          "password": { "type": "string", "example": "admin123" }
+        }
+      },
+      "PostCreateBody": {
+        "type": "object",
+        "required": ["user_id", "title", "published"],
+        "properties": {
+          "user_id": { "type": "integer", "example": 1 },
+          "album_id": { "type": "integer", "nullable": true, "example": 1 },
+          "title": { "type": "string", "example": "Post from Swagger" },
+          "content": { "type": "string", "example": "Created by Swagger UI" },
+          "published": { "type": "boolean", "example": false }
+        }
+      },
+      "UserExample": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "email": { "type": "string", "example": "admin@example.com" },
+          "role": { "type": "string", "example": "admin" },
+          "full_name": { "type": "string", "example": "System Admin" },
+          "created_at": { "type": "string", "example": "2026-04-07T09:00:00.000Z" },
+          "updated_at": { "type": "string", "example": "2026-04-07T09:00:00.000Z" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "ok",
+                  "database": "connected"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "summary": "Register user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterBody" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": 3,
+                  "email": "newuser@example.com",
+                  "role": "user"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": { "error": "Email already registered" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Login and get JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginBody" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token returned",
+            "content": {
+              "application/json": {
+                "example": {
+                  "token": "paste-this-token-to-authorize"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": { "error": "Invalid credentials" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{resource}": {
+      "get": {
+        "summary": "List resource dynamically",
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "default": "users" },
+            "example": "users"
+          },
+          { "name": "_fields", "in": "query", "schema": { "type": "string" } },
+          { "name": "_page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "_limit", "in": "query", "schema": { "type": "integer" } },
+          { "name": "_sort", "in": "query", "schema": { "type": "string" } },
+          { "name": "_order", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"] } },
+          { "name": "_expand", "in": "query", "schema": { "type": "string" } },
+          { "name": "_embed", "in": "query", "schema": { "type": "string" } },
+          { "name": "q", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "X-Total-Count": {
+                "description": "Total items before paging",
+                "schema": { "type": "integer", "example": 2 }
+              }
+            },
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "id": 1,
+                    "email": "admin@example.com",
+                    "role": "admin"
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": { "error": "Resource \"abc\" is not defined in schema.json" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create resource",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PostCreateBody" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": 4,
+                  "user_id": 1,
+                  "album_id": 1,
+                  "title": "Post from Swagger",
+                  "content": "Created by Swagger UI",
+                  "published": false,
+                  "created_at": "2026-04-09T12:00:00.000Z",
+                  "updated_at": "2026-04-09T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": { "error": "Missing or invalid authorization header" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{resource}/{id}": {
+      "get": {
+        "summary": "Get one resource by id",
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "default": "users" },
+            "example": "users"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "default": 1 },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserExample" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": { "error": "Record not found" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace resource by id",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "default": "posts" },
+            "example": "posts"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "default": 1 },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PostCreateBody" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" }, "400": { "description": "Validation error" } }
+      },
+      "patch": {
+        "summary": "Patch resource by id",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "default": "posts" },
+            "example": "posts"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "default": 1 },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": { "title": "Updated title only" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Updated" } }
+      },
+      "delete": {
+        "summary": "Delete resource by id (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "default": "posts" },
+            "example": "posts"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "default": 1 },
+            "example": 1
+          }
+        ],
+        "responses": { "204": { "description": "Deleted" }, "403": { "description": "Forbidden" } }
+      }
+    }
+  }
+}
+

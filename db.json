@@ -1,0 +1,90 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "admin@example.com",
+      "password": "$2b$10$mXqHSUZn.McpPWMZFXK39uGkVh/PPJJ9ZWNSSpUnuui3Oo9zlgFD6",
+      "role": "admin",
+      "full_name": "System Admin",
+      "created_at": "2026-04-07T09:00:00.000Z",
+      "updated_at": "2026-04-07T09:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "email": "user1@example.com",
+      "password": "$2b$10$QPRnLW1k510zipUlVkJ8due3Dcq7YWTBdM5jDR8L3E62rxPJHh9u2",
+      "role": "user",
+      "full_name": "Nguyen Van A",
+      "created_at": "2026-04-07T09:05:00.000Z",
+      "updated_at": "2026-04-07T09:05:00.000Z"
+    },
+    {
+      "id": 3,
+      "email": "newuser@example.com",
+      "password": "$2b$10$RfweoD6OCzo4tJiaHiizyuhSS7niFkqZKvuin8cm9Lj/C.NPb33ei",
+      "role": "user",
+      "full_name": "New User",
+      "created_at": "2026-04-08T21:10:12.757Z",
+      "updated_at": "2026-04-08T21:10:12.757Z"
+    }
+  ],
+  "albums": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "title": "Backend Notes",
+      "description": "Design and architecture notes",
+      "created_at": "2026-04-07T09:10:00.000Z",
+      "updated_at": "2026-04-07T09:10:00.000Z"
+    },
+    {
+      "id": 2,
+      "user_id": 2,
+      "title": "My Learning Journey",
+      "description": "Daily progress",
+      "created_at": "2026-04-07T09:12:00.000Z",
+      "updated_at": "2026-04-07T09:12:00.000Z"
+    }
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "album_id": 1,
+      "title": "Set up Express + TypeScript",
+      "content": "Initialized server and health endpoint",
+      "published": true,
+      "created_at": "2026-04-07T09:20:00.000Z",
+      "updated_at": "2026-04-07T09:20:00.000Z"
+    },
+    {
+      "id": 2,
+      "user_id": 2,
+      "album_id": 2,
+      "title": "Learning Prisma",
+      "content": "Explored Prisma adapter and config",
+      "published": false,
+      "created_at": "2026-04-07T09:22:00.000Z",
+      "updated_at": "2026-04-07T09:22:00.000Z"
+    },
+    {
+      "id": 3,
+      "user_id": 2,
+      "album_id": null,
+      "title": "No Album Post",
+      "content": "A post without album relation",
+      "published": false,
+      "created_at": "2026-04-07T09:25:00.000Z",
+      "updated_at": "2026-04-07T09:25:00.000Z"
+    },
+    {
+      "id": 4,
+      "user_id": 3,
+      "title": "Hello",
+      "content": "x",
+      "published": true,
+      "updated_at": "2026-04-08T21:10:12.870Z",
+      "created_at": "2026-04-08T21:10:12.870Z"
+    }
+  ]
+}
